@@ -1,5 +1,3 @@
-// import { ProductSelect } from '@/db/schema'
-// import { mutateCartFn } from '@/routes/cart'
 import { useQueryClient } from '@tanstack/react-query'
 import { Link, useRouter } from '@tanstack/react-router'
 import { ShoppingBagIcon } from 'lucide-react'
@@ -12,6 +10,8 @@ import {
   CardHeader,
   CardTitle,
 } from './ui/card'
+import type { ProductSelect } from '@/db/schema.ts'
+import { mutateCartFn } from '@/routes/cart.tsx'
 import { cn } from '@/lib/utils'
 
 const inventoryTone = {
@@ -53,7 +53,7 @@ export function ProductCard({ product }: { product: ProductSelect }) {
           <span
             className={cn(
               'rounded-full border px-3 py-1 text-xs font-semibold',
-              inventoryTone[product.inventory as keyof typeof inventoryTone],
+              inventoryTone[product.inventory],
             )}
           >
             {product.inventory === 'in-stock'
@@ -69,22 +69,22 @@ export function ProductCard({ product }: { product: ProductSelect }) {
             size="sm"
             variant={'secondary'}
             className={'bg-slate-900 text-white hover:bg-slate-800'}
-            // onClick={async (e) => {
-            //   console.log('add to cart')
-            //   e.preventDefault()
-            //   e.stopPropagation()
-            //   await mutateCartFn({
-            //     data: {
-            //       action: 'add',
-            //       productId: product.id,
-            //       quantity: 1,
-            //     },
-            //   })
-            //   await router.invalidate({ sync: true })
-            //   await queryClient.invalidateQueries({
-            //     queryKey: ['cart-items-data'],
-            //   })
-            // }}
+            onClick={async (e) => {
+              console.log('add to cart')
+              e.preventDefault()
+              e.stopPropagation()
+              await mutateCartFn({
+                data: {
+                  action: 'add',
+                  productId: product.id,
+                  quantity: 1,
+                },
+              })
+              await router.invalidate({ sync: true })
+              await queryClient.invalidateQueries({
+                queryKey: ['cart-items-data'],
+              })
+            }}
           >
             <ShoppingBagIcon size={16} /> Add to Cart
           </Button>
